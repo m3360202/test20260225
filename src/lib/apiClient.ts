@@ -44,6 +44,9 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 export async function apiRequestWithAuth<T>(path: string, options: Omit<ApiRequestOptions, 'accessToken'> = {}) {
   // Import lazily to avoid circular deps in environments where store isn't available.
   const { useAuthStore } = await import('@/store/useAuthStore');
-  const token = useAuthStore.getState().session?.access_token ?? null;
+  // 这里的 zustand store 在当前 Demo 中是“假登录”实现，没有 Supabase 的 session 字段，
+  // 为了兼容旧的调用方式，安全地从任何可能存在的 session 中取 token，如果没有就为 null。
+  const state = useAuthStore.getState() as any;
+  const token = state.session?.access_token ?? null;
   return apiRequest<T>(path, { ...options, accessToken: token });
 }
