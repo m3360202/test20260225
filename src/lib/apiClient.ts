@@ -37,16 +37,5 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   return response.json() as Promise<T>;
 }
 
-/**
- * Convenience wrapper that automatically attaches Supabase access_token
- * from zustand auth store (client-side only).
- */
-export async function apiRequestWithAuth<T>(path: string, options: Omit<ApiRequestOptions, 'accessToken'> = {}) {
-  // Import lazily to avoid circular deps in environments where store isn't available.
-  const { useAuthStore } = await import('@/store/useAuthStore');
-  // 这里的 zustand store 在当前 Demo 中是“假登录”实现，没有 Supabase 的 session 字段，
-  // 为了兼容旧的调用方式，安全地从任何可能存在的 session 中取 token，如果没有就为 null。
-  const state = useAuthStore.getState() as any;
-  const token = state.session?.access_token ?? null;
-  return apiRequest<T>(path, { ...options, accessToken: token });
-}
+// 之前这里有一个 `apiRequestWithAuth` 封装，用于自动从 Supabase 的 session 中带 access_token。
+// 当前面试 Demo 项目已经不再依赖 Supabase 鉴权，因此删除该辅助方法，避免类型错误。
